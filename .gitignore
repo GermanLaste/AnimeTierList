@@ -42,3 +42,4 @@ Desktop.ini
 # Directorios de coverage
 coverage/
 .nyc_output/
+.vercel

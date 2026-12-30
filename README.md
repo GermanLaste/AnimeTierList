@@ -4,6 +4,8 @@ Armá un ranking de anime, ordená las series por nivel y descargá el resultado
 
 ![Ranking de anime con portadas de Kitsu, buscador y colección](./preview.png)
 
+[Abrir AnimeTierMaker en el navegador](https://anime-tier-list-hazel.vercel.app/)
+
 ## Probalo en un minuto
 
 1. En **Añadir a**, elegí **Fila S** y tocá la portada de una serie. También podés seleccionarla con Tab y Enter.
