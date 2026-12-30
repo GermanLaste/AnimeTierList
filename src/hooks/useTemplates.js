@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
 
 export function useTemplates() {
@@ -54,7 +54,7 @@ export function useTemplates() {
   };
 
   // 2. LEER (Búsqueda inteligente)
-  const getTemplates = async ({ search = '', userId = null } = {}) => {
+  const getTemplates = useCallback(async ({ search = '', userId = null } = {}) => {
     setLoading(true);
     try {
       let query = supabase
@@ -92,11 +92,11 @@ export function useTemplates() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  // ¡No olvides cambiar el return final!
   return { 
       publishTemplate, 
-      getTemplates, // <--- Ahora exportamos esta función genérica
-      loading 
-  };   };
+      getTemplates,
+      loading
+  };
+}

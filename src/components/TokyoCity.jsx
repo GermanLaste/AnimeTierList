@@ -1,10 +1,37 @@
-import { useMemo } from 'react';
+import { useState } from 'react';
+
+function createWindows() {
+
+  const windowCount = Math.floor(Math.random() * 8) + 3;
+
+  return Array.from({ length: windowCount }).map((_, i) => {
+    const topPos = Math.random() * 90 + 5 + '%';
+    const leftPos = Math.random() * 70 + 15 + '%';
+    // Duración aleatoria para que no parpadeen todos igual
+    const duration = Math.random() * 4 + 2 + 's';
+
+    return (
+      <div
+        key={i}
+        className="absolute w-1.5 h-2 bg-yellow-100 rounded-[1px]"
+        style={{
+          top: topPos,
+          left: leftPos,
+          // LA CLAVE: Sombra fija (barata), Opacidad animada (barata)
+          boxShadow: '0 0 6px rgba(253,224,71,0.6)',
+          animation: `simple-flicker ${duration} infinite alternate`,
+          willChange: 'opacity' // Optimización de GPU
+        }}
+      />
+    );
+  });
+}
 
 export function TokyoCity() {
-  const buildings = useMemo(() => {
+  const [buildings] = useState(() => {
     
     // Capa 1: Fondo (Siluetas oscuras)
-    const backLayer = Array.from({ length: 10 }).map((_, i) => ({
+    const backLayer = Array.from({ length: 10 }).map(() => ({
       width: Math.random() * 10 + 8 + '%',
       height: Math.random() * 40 + 30 + '%',
       left: Math.random() * 100 + '%',
@@ -13,13 +40,13 @@ export function TokyoCity() {
     }));
 
     // Capa 2: Medio
-    const midLayer = Array.from({ length: 12 }).map((_, i) => ({
+    const midLayer = Array.from({ length: 12 }).map(() => ({
       width: Math.random() * 8 + 6 + '%',
       height: Math.random() * 50 + 20 + '%',
       left: Math.random() * 100 + '%',
       color: '#240d3e', 
       zIndex: 2,
-      hasWindows: true
+      windows: createWindows()
     }));
 
     // Capa 3: Frente (Los más cercanos)
@@ -29,39 +56,11 @@ export function TokyoCity() {
       left: i * 18 + '%', 
       color: '#0f0314', 
       zIndex: 3,
-      hasWindows: true
+      windows: createWindows()
     }));
 
     return { backLayer, midLayer, frontLayer };
-  }, []);
-
-  // OPTIMIZACIÓN: Renderizado de ventanas más ligero
-  const renderWindows = (heightPct) => {
-    
-    const windowCount = Math.floor(Math.random() * 8) + 3; 
-
-    return Array.from({ length: windowCount }).map((_, i) => {
-      const topPos = Math.random() * 90 + 5 + '%'; 
-      const leftPos = Math.random() * 70 + 15 + '%';
-      // Duración aleatoria para que no parpadeen todos igual
-      const duration = Math.random() * 4 + 2 + 's';
-      
-      return (
-        <div 
-          key={i}
-          className="absolute w-1.5 h-2 bg-yellow-100 rounded-[1px]"
-          style={{
-            top: topPos,
-            left: leftPos,
-            // LA CLAVE: Sombra fija (barata), Opacidad animada (barata)
-            boxShadow: '0 0 6px rgba(253,224,71,0.6)', 
-            animation: `simple-flicker ${duration} infinite alternate`,
-            willChange: 'opacity' // Optimización de GPU
-          }}
-        />
-      );
-    });
-  };
+  });
 
   return (
     <div className="fixed inset-x-0 bottom-0 h-screen pointer-events-none z-0 overflow-hidden">
@@ -98,7 +97,7 @@ export function TokyoCity() {
                />
             )}
             
-            {b.hasWindows && renderWindows(b.height)}
+            {b.windows}
           </div>
         ))}
         

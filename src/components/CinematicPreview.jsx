@@ -1,11 +1,11 @@
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
 
 export function CinematicPreview({ anime }) {
   if (!anime) return null;
 
   return (
     <AnimatePresence>
-      <motion.div
+      <Motion.div
         initial={{ opacity: 0, scale: 0.9, y: 20, filter: 'blur(10px)' }}
         animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
         exit={{ opacity: 0, scale: 0.95, filter: 'blur(10px)' }}
@@ -25,14 +25,14 @@ export function CinematicPreview({ anime }) {
             </div>
             
             <div className="p-5 -mt-10 relative">
-                <motion.h3 
+                <Motion.h3
                     initial={{ y: 10, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     transition={{ delay: 0.1 }}
                     className="text-xl font-black text-white leading-tight mb-2 drop-shadow-lg"
                 >
                     {anime.title}
-                </motion.h3>
+                </Motion.h3>
                 
                 <div className="flex gap-2 mb-3">
                     {anime.score && (
@@ -57,7 +57,7 @@ export function CinematicPreview({ anime }) {
                 )}
             </div>
         </div>
-      </motion.div>
+      </Motion.div>
     </AnimatePresence>
   );
 }

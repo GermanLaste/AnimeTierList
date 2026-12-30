@@ -70,7 +70,7 @@ export function TierRow({ row, items, onRename, onColorChange, onRemoveAnime, on
       {/* --- SIDEBAR IZQUIERDA (MANGO) --- */}
       <div 
           {...attributes} {...listeners}
-          className={`touch-none w-24 md:w-32 flex-shrink-0 flex flex-col justify-center items-center p-2 relative bg-gradient-to-br ${row.color} border-r border-white/10 rounded-l-xl cursor-grab active:cursor-grabbing hover:brightness-110 transition-all`}
+          className={`touch-none w-14 sm:w-20 md:w-24 flex-shrink-0 flex flex-col justify-center items-center p-2 relative bg-gradient-to-br ${row.color} border-r border-white/10 rounded-l-xl cursor-grab active:cursor-grabbing hover:brightness-110 transition-all`}
       >
          <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] mix-blend-overlay pointer-events-none"></div>
          {isRenaming ? (
@@ -83,7 +83,7 @@ export function TierRow({ row, items, onRename, onColorChange, onRemoveAnime, on
       </div>
 
       {/* --- ÁREA DE CONTENIDO --- */}
-      <div className="flex-1 flex min-h-[140px] bg-gray-900/40 border-y border-r border-gray-700/30 rounded-r-xl overflow-visible relative">
+      <div className="flex-1 flex min-h-20 sm:min-h-24 bg-gray-900/40 border-y border-r border-gray-700/30 rounded-r-xl overflow-visible relative">
           <div className="flex-1 relative flex flex-col min-w-0">
               <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'repeating-linear-gradient(45deg, #fff 0, #fff 1px, transparent 0, transparent 10px)' }}></div>
               <SortableContext items={items.map(i => i.mal_id)} id={row.id} strategy={horizontalListSortingStrategy}>

@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react'; // Importamos useEffect
+import { useState, useEffect } from 'react';
 import { useDraggable } from '@dnd-kit/core';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
+import { starters } from '../lib/starters';
 import { AnimeCard } from './AnimeCard';
 
 function DraggableSearchResult({ anime, onSelect, onHoverStart, onHoverEnd }) {
@@ -10,10 +11,17 @@ function DraggableSearchResult({ anime, onSelect, onHoverStart, onHoverEnd }) {
   });
 
   return (
-    <motion.div
+    <Motion.div
       ref={setNodeRef}
       {...listeners}
       {...attributes}
+      aria-label={anime.title}
+      onKeyDown={event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onSelect(anime);
+        }
+      }}
       layout
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -34,52 +42,55 @@ function DraggableSearchResult({ anime, onSelect, onHoverStart, onHoverEnd }) {
             </svg>
         </div>
       </div>
-    </motion.div>
+    </Motion.div>
   );
 }
 
-export function AnimeSearch({ onSelect, onHoverStart, onHoverEnd, existingIds }) {
+export function AnimeSearch({ rows, onSelect, onHoverStart, onHoverEnd, existingIds }) {
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [hasError, setHasError] = useState(false); 
+  const [response, setResponse] = useState(null);
+  const [target, setTarget] = useState('bank');
+  const destination = rows.some(row => row.id === target) ? target : 'bank';
+  const term = query.trim();
+  const current = response?.term === term ? response : null;
+  const results = current?.results ?? starters.filter(anime =>
+    anime.title.toLowerCase().includes(term.toLowerCase())
+  );
+  const loading = term.length >= 3 && !current;
+  const hasError = current?.error;
 
-  // --- LÓGICA DE LIVE SEARCH (DEBOUNCE) ---
   useEffect(() => {
-    
-    if (!query.trim() || query.length < 3) {
-        setResults([]);
-        setLoading(false);
-        return;
-    }
-
-    setLoading(true);
-
-    // 2. Iniciamos un temporizador de 500ms
-    const delayDebounceFn = setTimeout(async () => {
-        try {
-            setHasError(false); // Resetear error antes de buscar
-            const response = await fetch(`https://api.jikan.moe/v4/anime?q=${query}&limit=12`);
-            if (!response.ok) throw new Error("Error en API"); // Detectar fallos HTTP
-            const data = await response.json();
-            setResults(data.data || []);
-        } catch (error) {
-            console.error(error);
-            setHasError(true); // <--- ACTIVAR MODO ERROR
-            setResults([]);
-        } finally {
-            setLoading(false);
-        }
-    }, 500);
-
-    // 3. Función de limpieza: Si el usuario escribe antes de los 500ms, cancelamos la búsqueda anterior
-    return () => clearTimeout(delayDebounceFn);
-  }, [query]); // Se ejecuta cada vez que cambia 'query'
+    if (term.length < 3) return;
+    const controller = new AbortController();
+    const deadline = setTimeout(() => {
+      controller.abort();
+      setResponse({ term, error: true });
+    }, 8000);
+    const timer = setTimeout(async () => {
+      try {
+        const url = 'https://api.jikan.moe/v4/anime?q=' + encodeURIComponent(term) + '&limit=12';
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error('Jikan unavailable');
+        const data = await res.json();
+        if (!controller.signal.aborted) setResponse({ term, results: data.data });
+      } catch {
+        if (!controller.signal.aborted) setResponse({ term, error: true });
+      } finally {
+        clearTimeout(deadline);
+      }
+    }, 400);
+    return () => {
+      clearTimeout(deadline);
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [term]);
 
   const visibleResults = results.filter(anime => !existingIds.has(anime.mal_id));
 
   return (
-    <div className="flex flex-col gap-4 h-full">
+    <div className="flex min-h-0 flex-col gap-3">
+      <h2 className="font-bold text-lg">Buscar anime</h2>
       <div className="relative group shrink-0">
         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <svg className="h-5 w-5 text-gray-500 group-focus-within:text-blue-500 transition-colors" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -88,10 +99,10 @@ export function AnimeSearch({ onSelect, onHoverStart, onHoverEnd, existingIds })
         </div>
         <input 
             type="text" 
-            placeholder="Escribe para buscar..." 
+            aria-label="Buscar anime" placeholder="Escribe al menos 3 letras"
             value={query} 
             onChange={(e) => setQuery(e.target.value)} 
-            className="w-full pl-10 pr-4 py-3 rounded-xl bg-gray-900/50 border border-gray-700 text-gray-100 placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all shadow-inner text-sm"
+            className="w-full pl-10 pr-4 py-3 rounded-xl bg-gray-900/50 border border-gray-700 text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all shadow-inner text-sm"
         />
         {loading && (
             <div className="absolute right-3 top-3">
@@ -100,29 +111,33 @@ export function AnimeSearch({ onSelect, onHoverStart, onHoverEnd, existingIds })
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto custom-scrollbar pr-2 min-h-0">
-        <div className="grid grid-cols-3 gap-3 pb-4">
+      <label className="flex items-center gap-2 text-sm text-gray-300">
+        Añadir a
+        <select className="min-w-0 flex-1 rounded-lg border border-gray-700 bg-gray-900 p-2 text-white"
+                value={destination} onChange={event => setTarget(event.target.value)}>
+          <option value="bank">Mi colección</option>
+          {rows.map(row => <option key={row.id} value={row.id}>Fila {row.label}</option>)}
+        </select>
+      </label>
+      <p className="text-sm text-gray-400">Toca una portada para añadirla o arrástrala a una fila.</p>
+      {hasError && <p className="text-sm text-amber-300" role="status">Jikan no responde. Borra la búsqueda para usar la selección local.</p>}
+      <div className="overflow-y-auto custom-scrollbar min-h-0" aria-live="polite">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] justify-items-center gap-2 pb-2">
             <AnimatePresence>
                 {visibleResults.map((anime) => (
                 <DraggableSearchResult 
                     key={anime.mal_id} 
                     anime={anime} 
-                    onSelect={onSelect}
+                    onSelect={anime => onSelect(anime, destination)}
                     onHoverStart={onHoverStart}
                     onHoverEnd={onHoverEnd}
                 />
                 ))}
             </AnimatePresence>
             
-            {visibleResults.length === 0 && !loading && (
-                <div className="col-span-3 text-center text-gray-600 py-10 flex flex-col items-center gap-2 opacity-50">
-                   {hasError ? ( 
-                       // <--- NUEVO MENSAJE DE ERROR
-                       <>
-                        <span className="text-2xl">⚠️</span>
-                        <span className="text-xs text-red-400">Error de conexión con Jikan</span>
-                       </>
-                   ) : query.length > 0 && query.length < 3 ? (
+            {visibleResults.length === 0 && !loading && !hasError && (
+                <div className="col-span-full text-center text-gray-300 py-4 flex flex-col items-center gap-2">
+                   {term && term.length < 3 ? (
                        <span className="text-xs">Escribe al menos 3 letras...</span>
                    ) : results.length > 0 ? (
                        <span className="text-xs">¡Ya tienes todos estos animes!</span>
@@ -131,7 +146,7 @@ export function AnimeSearch({ onSelect, onHoverStart, onHoverEnd, existingIds })
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-8 h-8">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                         </svg>
-                        <span className="text-xs">{query ? "Sin resultados" : "Empieza a escribir"}</span>
+                        <span className="text-xs">Sin resultados</span>
                        </>
                    )}
                 </div>

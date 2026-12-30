@@ -1,16 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 export function PublishModal({ isOpen, onClose, onConfirm, initialTitle, loading }) {
     const [title, setTitle] = useState(initialTitle || '');
     const [description, setDescription] = useState('');
-
-    // Cuando se abre el modal, cargamos el título actual
-    useEffect(() => {
-        if (isOpen) {
-            setTitle(initialTitle);
-            setDescription(''); 
-        }
-    }, [isOpen, initialTitle]);
 
     if (!isOpen) return null;
 

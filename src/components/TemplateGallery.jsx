@@ -25,10 +25,7 @@ export function TemplateGallery({ isOpen, onClose, onLoad, viewMode = 'community
 
       return () => clearTimeout(delaySearch);
     }
-  }, [isOpen, searchTerm, viewMode]);
-
-  // Limpiar búsqueda al cerrar
-  useEffect(() => { if (!isOpen) setSearchTerm(''); }, [isOpen]);
+  }, [isOpen, searchTerm, viewMode, user?.id, getTemplates]);
 
   // Helper de Imágenes
   const getImageUrl = (animeData) => { return animeData.image || animeData.images?.jpg?.image_url || 'https://via.placeholder.com/100'; };

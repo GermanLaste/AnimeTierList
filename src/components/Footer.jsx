@@ -1,5 +1,5 @@
 // src/components/Footer.jsx
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 const ANIME_QUOTES = [
   "Omae wa mou shindeiru.",
@@ -14,13 +14,7 @@ const ANIME_QUOTES = [
 ];
 
 export function Footer() {
-  const [quote, setQuote] = useState("");
-
-  useEffect(() => {
-    // Elige una frase aleatoria solo al montar el componente
-    const randomQuote = ANIME_QUOTES[Math.floor(Math.random() * ANIME_QUOTES.length)];
-    setQuote(randomQuote);
-  }, []);
+  const [quote] = useState(() => ANIME_QUOTES[Math.floor(Math.random() * ANIME_QUOTES.length)]);
 
   return (
     <footer className="border-t border-gray-800/50 py-8 mt-auto bg-[#111827]/80 backdrop-blur-md relative z-10">
@@ -37,7 +31,7 @@ export function Footer() {
         <div className="flex items-center gap-2">
           <span className="text-gray-500">Dev</span>
           <a 
-            href="#" 
+            href="https://github.com/GermanLaste"
             className="font-mono bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded border border-blue-500/20 hover:bg-blue-500/20 hover:border-blue-500/40 transition-colors cursor-pointer"
           >
             GermanLaste

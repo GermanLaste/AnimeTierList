@@ -3,7 +3,7 @@ import { LogoIcon } from './LogoIcon';
 import { ActionButton } from './ActionButton';
 import { supabase } from '../lib/supabaseClient';
 
-export function Header({ onAddRow, onExport, user, onSave, onOpenGallery, onOpenMyTemplates }) {
+export function Header({ onExport, user, onSave, onOpenGallery, onOpenMyTemplates }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -38,7 +38,7 @@ export function Header({ onAddRow, onExport, user, onSave, onOpenGallery, onOpen
 
   return (
     <header className="bg-[#111827]/80 backdrop-blur-md sticky top-0 z-40 border-b border-gray-800">
-      <div className="max-w-[1600px] mx-auto px-6 py-4 flex justify-between items-center">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-6 py-4 flex justify-between items-center">
         
         {/* LOGO */}
         <div className="flex items-center gap-3">
@@ -51,10 +51,10 @@ export function Header({ onAddRow, onExport, user, onSave, onOpenGallery, onOpen
             </h1>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-1 sm:gap-4">
 
           {/* ISLA 1: USUARIO (Con Menú Dropdown) */}
-          <div className="relative" ref={menuRef}> 
+          {supabase ? <div className="relative" ref={menuRef}>
             {user ? (
               <>
                 <button 
@@ -103,14 +103,16 @@ export function Header({ onAddRow, onExport, user, onSave, onOpenGallery, onOpen
                 <span>Entrar</span>
               </button>
             )}
-          </div>
+          </div> : <span className="text-xs text-gray-300">Guardado local</span>}
 
           {/* ISLA 2: HERRAMIENTAS */}
           <div className="flex items-center gap-2 bg-gray-800/50 p-1.5 rounded-xl border border-gray-700/50 backdrop-blur-sm">
+             {supabase && <>
              <ActionButton onClick={onOpenGallery} tooltip="Explorar" icon={<svg className="w-5 h-5 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>} />
              <div className="w-px h-6 bg-gray-700 mx-1"></div>
-             <ActionButton onClick={onSave} tooltip="Guardar" icon={<svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>} />
-             <ActionButton onClick={onExport} tooltip="Exportar" icon={<svg className="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>} />
+             <ActionButton onClick={onSave} tooltip="Publicar plantilla" icon={<svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>} />
+             </>}
+             <ActionButton onClick={onExport} tooltip="Descargar PNG" icon={<svg className="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>} />
           </div>
 
         </div>

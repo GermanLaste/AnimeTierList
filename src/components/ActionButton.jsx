@@ -4,6 +4,7 @@ export function ActionButton({ onClick, icon, tooltip, danger = false, hideOnExp
         onClick={onClick}
         data-hide-on-export={hideOnExport}
         className={`group relative p-2 rounded-lg transition-all ${danger ? 'hover:bg-red-500/20 text-red-400 hover:text-red-300' : 'hover:bg-gray-700 text-gray-400 hover:text-white'}`}
+        aria-label={tooltip}
         title={tooltip}
     >
         {icon}

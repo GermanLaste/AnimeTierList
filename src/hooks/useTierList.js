@@ -85,14 +85,13 @@ export function useTierList() {
     });
   };
 
-  const handleSelectAnime = (anime) => {
+  const handleSelectAnime = (anime, destination = 'bank') => {
     if (!existingAnimeIds.has(anime.mal_id)) {
-        setItems(prev => ({ ...prev, bank: [...prev.bank, anime] }));
+        setItems(prev => ({ ...prev, [destination]: [...prev[destination], anime] }));
     }
   };
 
   const clearBoard = () => {
-      localStorage.clear();
       setRows(INITIAL_ROWS);
       const resetItems = { bank: [] };
       INITIAL_ROWS.forEach(row => resetItems[row.id] = []);
@@ -184,7 +183,7 @@ export function useTierList() {
             setRows(r => {
                 const oldIdx = r.findIndex(x => x.id === active.id);
                 const newIdx = r.findIndex(x => x.id === over.id);
-                return arrayMove(r, oldIdx, newIdx);
+                return newIdx < 0 ? r : arrayMove(r, oldIdx, newIdx);
             });
         }
         return;
@@ -195,7 +194,7 @@ export function useTierList() {
     const activeContainer = active.data.current?.fromSearch ? null : findContainer(active.id);
     const overContainer = findContainer(over.id) || over.id;
 
-    if (!overContainer) return;
+    if (!items[overContainer]) return;
 
     if (active.data.current?.fromSearch) {
         if (items[overContainer] && !existingAnimeIds.has(active.data.current.anime.mal_id)) {
