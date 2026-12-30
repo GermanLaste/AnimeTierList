@@ -1,4 +1,4 @@
-// Las seis ilustraciones del portfolio también funcionan sin conexión a Jikan.
+// Las seis ilustraciones del portfolio también funcionan sin conexión al catálogo.
 const covers = [
   [20, 'Naruto', '#ffc177', 'M1 1h3v2h2v3h4V4h2V2h3v3h-2v2h-3v3h2v2h2v3h-3v-2H9v-3H6v2H4v2H1v-3h2V9h3V6H4V4H1ZM7 7v2h2V7Z'],
   [21, 'One Piece', '#ffe181', 'M5 3h6v1h1v2h1v2H3V6h1V4h1ZM3 9h10v1h2v1h1v1h-2v1H2v-1H0v-1h1v-1h2Z'],

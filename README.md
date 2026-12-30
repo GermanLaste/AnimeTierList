@@ -2,7 +2,7 @@
 
 Armá un ranking de anime, ordená las series por nivel y descargá el resultado en PNG. El tablero se guarda en tu navegador y podés probarlo sin crear una cuenta.
 
-![Ranking con series en las filas S y A, buscador y colección](./preview.png)
+![Ranking de anime con portadas de Kitsu, buscador y colección](./preview.png)
 
 ## Probalo en un minuto
 
@@ -12,8 +12,8 @@ Armá un ranking de anime, ordená las series por nivel y descargá el resultado
 
 ## Cómo funciona
 
-- **React y dnd kit** gestionan dos tipos de movimiento, reordenar filas y mover series. Cada serie conserva su identificador de MyAnimeList para evitar duplicados.
-- **Jikan** permite buscar a partir de tres caracteres. Al cambiar el texto se cancela la consulta anterior. Las seis ilustraciones iniciales están incluidas en el proyecto.
+- **React y dnd kit** gestionan dos tipos de movimiento, reordenar filas y mover series. Cuando una serie tiene identificador en MyAnimeList, se conserva para reconocer las listas guardadas.
+- [Kitsu](https://kitsu.app/) permite buscar a partir de tres caracteres. Al cambiar el texto se cancela la consulta anterior. Las seis ilustraciones iniciales están incluidas en el proyecto.
 - **localStorage** conserva el título, las filas y las posiciones. **Supabase** es opcional y permite publicar una colección como plantilla. Al importar una plantilla, las series vuelven a la colección para que cada persona las ordene.
 - **html-to-image** genera el PNG en el navegador.
 
@@ -25,6 +25,10 @@ Probado con Node.js 20.19.6 y npm.
 npm ci
 npm run dev
 ```
+
+El buscador funciona sin claves. [Jikan cerró su API pública](https://github.com/jikan-me/jikan-rest/issues/613). Para usar una instancia propia, definí `VITE_JIKAN_URL` con la URL base que termina en `/v4` y reiniciá el servidor.
+
+Vite y Vercel sirven las portadas de Kitsu desde `/covers/` para incluirlas en el PNG. En un alojamiento estático sin esa ruta, el tablero muestra las portadas externas y el PNG conserva los títulos.
 
 Para habilitar la galería y el inicio de sesión con Google, configurá el proveedor en Supabase, ejecutá [database.sql](./database.sql) en un proyecto nuevo y copiá [.env.example](./.env.example) a `.env.local`. Completá `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` con la URL y la clave pública del proyecto. Reiniciá el servidor.
 

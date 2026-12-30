@@ -114,8 +114,9 @@ function App() {
     try {
       if (footerRef.current) footerRef.current.classList.remove('hidden');
       const dataUrl = await toPng(tierListRef.current, { 
-          cacheBust: true, backgroundColor: '#111827', quality: 0.95, pixelRatio: 2, 
-          filter: (node) => !node.hasAttribute?.('data-hide-on-export') && !node.hasAttribute?.('data-html2canvas-ignore')
+          cacheBust: false, backgroundColor: '#111827', quality: 0.95, pixelRatio: 2,
+          filter: (node) => !(node.tagName === 'IMG' && node.src.startsWith('https://media.kitsu.app/'))
+            && !node.hasAttribute?.('data-hide-on-export') && !node.hasAttribute?.('data-html2canvas-ignore')
       });
       const link = document.createElement('a');
       link.download = `tierlist-${Date.now()}.png`;

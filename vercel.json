@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/covers/:id/poster_image/:file",
+      "destination": "https://media.kitsu.app/anime/:id/poster_image/:file"
+    }
+  ]
+}

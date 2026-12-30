@@ -2,6 +2,9 @@ import { motion as Motion } from 'framer-motion';
 import { twMerge } from 'tailwind-merge';
 
 export function AnimeCard({ anime, isOverlay = false, onClick, onRemove, onHoverStart, onHoverEnd, showLinkIcon = false }) {
+  const poster = anime.images.jpg.image_url;
+  const local = poster.replace(/^https:\/\/media\.kitsu\.app\/anime\//, '/covers/');
+  const src = location.protocol === 'file:' ? poster : local;
   const springConfig = { type: "spring", stiffness: 300, damping: 20 };
 
   return (
@@ -18,7 +21,8 @@ export function AnimeCard({ anime, isOverlay = false, onClick, onRemove, onHover
       {/* Background Glow */}
       <div 
         className="absolute inset-0 bg-cover bg-center rounded-xl blur-xl opacity-0 group-hover:opacity-60 transition-opacity duration-500"
-        style={{ backgroundImage: `url(${anime.images.jpg.image_url})` }}
+        data-hide-on-export="true"
+        style={{ backgroundImage: `url(${src})` }}
       />
 
       {/* Main Card */}
@@ -30,13 +34,18 @@ export function AnimeCard({ anime, isOverlay = false, onClick, onRemove, onHover
         animate={isOverlay ? {} : { y: [0, -2, 0] }}
         transition={{ repeat: Infinity, duration: 4, ease: "easeInOut", delay: (anime.mal_id % 20) / 10 }}
       >
-        <img 
-    src={anime.images.jpg.image_url} 
-    alt={anime.title} 
-    className="w-full h-full object-cover will-change-transform" 
-    draggable={false} 
-    crossOrigin="anonymous"  // <--- AGREGA ESTO: Vital para html2canvas
-/>
+        <span className="absolute inset-0 flex items-center justify-center p-2 text-center text-xs font-bold">{anime.title}</span>
+        <img
+          src={src}
+          alt={anime.title}
+          className="relative w-full h-full object-cover will-change-transform"
+          draggable={false}
+          onError={event => {
+            const image = event.currentTarget;
+            if (image.getAttribute('src') !== poster) image.src = poster;
+            else image.hidden = true;
+          }}
+        />
 
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/60 via-black/40 to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-300" />
         

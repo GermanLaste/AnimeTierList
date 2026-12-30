@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { motion as Motion, AnimatePresence } from 'framer-motion';
+import { catalog, searchAnime } from '../lib/animeSearch';
 import { starters } from '../lib/starters';
 import { AnimeCard } from './AnimeCard';
 
@@ -53,7 +54,7 @@ export function AnimeSearch({ rows, onSelect, onHoverStart, onHoverEnd, existing
   const destination = rows.some(row => row.id === target) ? target : 'bank';
   const term = query.trim();
   const current = response?.term === term ? response : null;
-  const results = current?.results ?? starters.filter(anime =>
+  const results = term.length >= 3 && !current ? [] : current?.results ?? starters.filter(anime =>
     anime.title.toLowerCase().includes(term.toLowerCase())
   );
   const loading = term.length >= 3 && !current;
@@ -68,11 +69,8 @@ export function AnimeSearch({ rows, onSelect, onHoverStart, onHoverEnd, existing
     }, 8000);
     const timer = setTimeout(async () => {
       try {
-        const url = 'https://api.jikan.moe/v4/anime?q=' + encodeURIComponent(term) + '&limit=12';
-        const res = await fetch(url, { signal: controller.signal });
-        if (!res.ok) throw new Error('Jikan unavailable');
-        const data = await res.json();
-        if (!controller.signal.aborted) setResponse({ term, results: data.data });
+        const results = await searchAnime(term, controller.signal);
+        if (!controller.signal.aborted) setResponse({ term, results });
       } catch {
         if (!controller.signal.aborted) setResponse({ term, error: true });
       } finally {
@@ -90,7 +88,10 @@ export function AnimeSearch({ rows, onSelect, onHoverStart, onHoverEnd, existing
 
   return (
     <div className="flex min-h-0 flex-col gap-3">
-      <h2 className="font-bold text-lg">Buscar anime</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="font-bold text-lg">Buscar anime</h2>
+        {current && !hasError && <span className="text-xs text-blue-300">{catalog}</span>}
+      </div>
       <div className="relative group shrink-0">
         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <svg className="h-5 w-5 text-gray-500 group-focus-within:text-blue-500 transition-colors" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -120,7 +121,7 @@ export function AnimeSearch({ rows, onSelect, onHoverStart, onHoverEnd, existing
         </select>
       </label>
       <p className="text-sm text-gray-400">Toca una portada para añadirla o arrástrala a una fila.</p>
-      {hasError && <p className="text-sm text-amber-300" role="status">Jikan no responde. Borra la búsqueda para usar la selección local.</p>}
+      {hasError && <p className="text-sm text-amber-300" role="status">{catalog} no responde. Borra la búsqueda para usar la selección local.</p>}
       <div className="overflow-y-auto custom-scrollbar min-h-0" aria-live="polite">
         <div className="grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] justify-items-center gap-2 pb-2">
             <AnimatePresence>
